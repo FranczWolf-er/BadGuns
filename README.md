@@ -10,6 +10,7 @@ Jednoduchá webová aplikace pro evidenci tréninků na střelnici a počtu vyst
 - Finance: nákupy nábojů, průměrná cena za náboj podle ráže a náklady na střelbu v Přehledech i u tréninků.
 - Přebíjení: dávky s cenami komponent, cena přebitého náboje, rozlišení továrních a přebíjených ran.
 - Navážky: laborace náboje a porovnání navážek podle bodového soustřelu, rozptylu a rychlosti.
+- Vyhodnocení terče z fotky (fotoaparát nebo knihovna): body, rozptyl a posun skupiny.
 - Export a import dat ve formátu JSON.
 - Záložka Výkony: přepínání Cvičení / Závody. Závody s vlastními typy, výsledky (body, čas, umístění, procenta) a grafem pokroku.
 - Střelecká cvičení (Bill Drill, El Presidente, Dot Torture…) s teorií, zápisem výsledků, grafem pokroku a oblíbenými; typy cvičení s filtrem, lze přidat vlastní cvičení i vlastní typ.
@@ -18,7 +19,7 @@ Jednoduchá webová aplikace pro evidenci tréninků na střelnici a počtu vyst
 
 ## Použití
 
-Aplikace je statická stránka bez závislostí (`index.html`, `config.js`, `drills.js`, `cloud.js`, `sw.js`, `manifest.webmanifest`, ikony). Stačí ji nasadit na GitHub Pages.
+Aplikace je statická stránka bez závislostí (`index.html`, `config.js`, `drills.js`, `cloud.js`, `target.js`, `sw.js`, `manifest.webmanifest`, ikony). Stačí ji nasadit na GitHub Pages.
 
 Při každé změně souborů zvyšte v `sw.js` číslo verze `CACHE`, aby si zařízení stáhla novou verzi a zobrazila upozornění.
 

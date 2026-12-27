@@ -3,7 +3,7 @@
 ## Naplánováno
 
 ### Vyhodnocení terče z fotky
-1. **Ruční označení zásahů:** vyfotit terč, klepnutím označit díry; aplikace spočítá body podle kruhů terče, rozptyl (velikost skupiny v mm) a posun skupiny od středu.
+1. **Ruční označení zásahů (hotovo):** vyfotit terč, klepnutím označit díry; aplikace spočítá body podle kruhů terče, rozptyl (velikost skupiny v mm) a posun skupiny od středu.
 2. **Poloautomatické rozpoznání:** aplikace najde a narovná terč, sama navrhne zásahy a uživatel chybějící doplní a chybné smaže.
 - Počítat s ráží (zásah dotýkající se čáry platí za vyšší hodnotu) a s typem terče (kruhový terč; IPSC/IDPA s vlastní šablonou zón).
 - Výsledek (body, rozptyl) zapsat rovnou do Cvičení, Závodů nebo Navážek.
@@ -24,5 +24,6 @@
 - Finance: nákupy nábojů, vážená průměrná cena za náboj podle ráže, náklady na trénink, měsíc a rok.
 - Přebíjené náboje: dávky s komponentami (střela, prach a navážka, zápalka, nábojnice a počet použití), cena náboje z komponent, převzetí receptury z předchozí dávky, označení přebíjených ran u tréninku a jejich započtení do financí.
 - Navážky (laborace): specifikace náboje (lze převzít z dávky přebíjení), zkoušky navážek s bodovým soustřelem, rozptylem a rychlostí, porovnání navážek v tabulce a grafech.
+- Vyhodnocení terče z fotky (ručně): fotka z fotoaparátu nebo z knihovny, kalibrace středem a kruhem, označení zásahů s přiblížením, body podle kruhů a ráže, rozptyl a posun skupiny, zápis do Cvičení, Závodů a Navážek; ukládají se jen souřadnice zásahů.
 - Ukázková data, export a import, záloha na OneDrive se synchronizací.
 - Tmavý režim, instalace na plochu, upozornění na novou verzi.

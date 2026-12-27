@@ -110,6 +110,21 @@ a{color:#7fd1b8}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
 .chips button{flex:none;background:var(--ghost);color:var(--ink);padding:6px 12px;border-radius:16px;font-size:13px}
 .chips button.on{background:var(--accent);color:#fff}
+.tgt{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding:max(10px, env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+.tgt-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tgt-top button{padding:6px 12px}
+.tgt-pick{max-width:640px;margin:0 auto}
+.tgt-file{display:block;text-align:center;background:var(--accent);color:#fff;border-radius:8px;padding:14px;margin:10px 0;font-size:16px;cursor:pointer}
+.tgt-file.ghost{background:var(--ghost);color:var(--ink)}
+.tgt-file input{display:none}
+.tgt-set .row>div{min-width:0}
+.tgt-canvas-wrap{position:relative;margin:8px 0}
+#tg-canvas{display:block;width:100%;border-radius:10px;touch-action:none;background:#0b0e0d}
+.tgt-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.tgt-zoom button{width:40px;height:40px;padding:0;font-size:20px;opacity:.9}
+.tgt-res{margin-top:6px}
+.tgbtn{margin-top:4px}
+body.noscroll{overflow:hidden}
 .hidden{display:none!important}
 .banner{background:#3d2f0f;color:#ffd98a;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
 .banner button{margin-left:8px;padding:6px 12px}
@@ -343,6 +358,7 @@ a{color:#7fd1b8}
 <script src="config.js"></script>
 <script src="drills.js"></script>
 <script src="cloud.js"></script>
+<script src="target.js"></script>
 <script>
 const KEY = 'badguns.v1';
 const KINDS = ['pistole', 'revolver', 'puška', 'malorážka', 'brokovnice', 'jiné'];
@@ -896,7 +912,7 @@ function progressChart(d, rs) {
   </svg><div class="meta">${d.primary === 'time' ? 'Čas, lepší výsledek je výš.' : (d.better === 'low' ? 'Méně je lépe, lepší výsledek je výš.' : 'Více je lépe.')} Žlutě nejlepší výsledek.</div>`;
 }
 
-let currentDrill = null, editResultId = null;
+let currentDrill = null, editResultId = null, pendingTarget = null;
 function openDrill(id) {
   currentDrill = id;
   editResultId = null;
@@ -950,6 +966,7 @@ function renderDrill() {
       ${comp ? '<label>Název závodu / místo</label><input type="text" id="r-event" placeholder="např. Velká cena Ruzyně">' : ''}
       <div class="row">${comp ? (d.primary === 'time' ? timeField : scoreField.replace(', nepovinné', '')) : (d.primary === 'time' ? timeField + scoreField : scoreField + timeField)}</div>
       ${rankField}
+      ${d.primary === 'score' && (!comp || d.scoreLabel === 'Body') ? `<button type="button" class="ghost block tgbtn" id="r-target">🎯 Vyhodnotit terč z fotky</button><div class="meta hidden" id="r-tginfo"></div>` : ''}
       <label>Poznámka</label><input type="text" id="r-note" placeholder="${comp ? 'např. divize Production, 6 stage' : 'např. vzdálenost 10 m, nová mířidla'}">
       <button type="submit" class="block">${editing ? 'Uložit změny' : 'Uložit výsledek'}</button>
       ${editing ? '<button type="button" class="ghost block" id="r-cancel">Zrušit úpravu</button>' : ''}
@@ -976,13 +993,28 @@ function renderDrill() {
     const num = id => { const el = $(id); if (!el) return undefined; const v = el.value.replace(',', '.'); return v === '' ? undefined : Math.max(0, parseFloat(v)); };
     const r = { id: editing ? editing.id : uid(), ts: editing ? editing.ts : Date.now(), drillId: d.id, date: $('#r-date').value, time: num('#r-time'), score: num('#r-score'),
       weaponId: $('#r-gun').value || undefined, note: $('#r-note').value.trim() };
+    if (pendingTarget) r.target = pendingTarget; else if (editing && editing.target) r.target = editing.target;
     if (comp) { r.event = $('#r-event').value.trim() || undefined; if ($('#r-rank')) r.rank = num('#r-rank'); r.of = num('#r-of'); }
     if (primVal(d, r) == null || isNaN(primVal(d, r))) { alert('Vyplňte hlavní výsledek.'); return; }
     if (editing) data.results = data.results.map(x => x.id === editing.id ? Object.assign({}, x.demo ? { demo: true } : {}, r) : x);
     else data.results.push(r);
-    editResultId = null;
+    editResultId = null; pendingTarget = null;
     save();
     renderDrill();
+  };
+  pendingTarget = null;
+  const tb = $('#r-target');
+  if (tb) tb.onclick = () => {
+    const g = weaponById($('#r-gun').value);
+    const hitsLabel = /zásah/i.test(d.scoreLabel || '');
+    openTarget({ caliber: g ? g.caliber : '', fields: hitsLabel ? ['hits', 'points'] : ['points', 'hits'], onApply: res => {
+      $('#r-score').value = res.field === 'hits' ? res.hits : res.points;
+      pendingTarget = res.target;
+      const info = $('#r-tginfo');
+      info.textContent = `Z terče: ${res.points} bodů, ${res.hits} ${plural(res.hits, 'zásah', 'zásahy', 'zásahů')}${res.group != null ? ', rozptyl ' + fmtNum(Math.round(res.group)) + ' mm' : ''}, posun ${offsetText(res.offX, res.offY)}.`;
+      info.classList.remove('hidden');
+      if (res.group != null && !$('#r-note').value) $('#r-note').value = `rozptyl ${fmtNum(Math.round(res.group))} mm`;
+    } });
   };
   $('#drill').querySelectorAll('[data-redit]').forEach(b => b.onclick = () => {
     editResultId = b.dataset.redit;
@@ -1240,7 +1272,7 @@ function renderReloads() {
 /* ---------- Navážky (laborace přebíjených nábojů) ---------- */
 // laborace = specifikace náboje; zkoušky = výsledky střelby s konkrétní navážkou
 const LD_FIELDS = ['name', 'caliber', 'bullet', 'powder', 'primer', 'case', 'note'];
-let loadEditId = null, currentLoad = null, editTestId = null;
+let loadEditId = null, currentLoad = null, editTestId = null, pendingLoadTarget = null;
 const loadTitle = l => l.name || [l.caliber, l.bullet, l.powder].filter(Boolean).join(' · ') || 'Laborace';
 const loadSpec = l => [l.caliber, l.bullet, l.powder, l.primer, l.case, l.oal ? 'OAL ' + fmtNum(l.oal) + ' mm' : ''].filter(Boolean).join(' · ');
 const loadTests = id => data.loadTests.filter(t => t.loadId === id).sort((a, b) => a.date.localeCompare(b.date) || (a.ts || 0) - (b.ts || 0));
@@ -1392,6 +1424,7 @@ function renderLoad() {
         <div><label>Rychlost ⌀ (m/s)</label><input type="number" id="lt-velocity" min="0" step="0.1" inputmode="decimal"></div>
         <div><label>Zbraň</label><select id="lt-gun"></select></div>
       </div>
+      <button type="button" class="ghost block tgbtn" id="lt-target">🎯 Vyhodnotit terč z fotky</button><div class="meta hidden" id="lt-tginfo"></div>
       <label>Poznámka</label><input type="text" id="lt-note" placeholder="např. ES 12 m/s, vítr, mírný tlak na zápalce">
       <button type="submit" class="block">${editing ? 'Uložit změny' : 'Uložit zkoušku'}</button>
       ${editing ? '<button type="button" class="ghost block" id="lt-cancel">Zrušit úpravu</button>' : ''}
@@ -1415,14 +1448,23 @@ function renderLoad() {
     const t = { id: editing ? editing.id : uid(), ts: editing ? editing.ts : Date.now(), loadId: l.id, date: $('#lt-date').value,
       charge: num('charge'), distance: num('distance'), shots: num('shots'), score: num('score'), group: num('group'), velocity: num('velocity'),
       weaponId: $('#lt-gun').value || undefined, note: $('#lt-note').value.trim() || undefined };
+    if (pendingLoadTarget) t.target = pendingLoadTarget; else if (editing && editing.target) t.target = editing.target;
     if (t.charge == null || isNaN(t.charge)) { alert('Vyplňte navážku.'); return; }
     if (t.score == null && t.group == null && t.velocity == null && !confirm('Není vyplněný bodový soustřel, rozptyl ani rychlost. Uložit i tak?')) return;
     if (editing) data.loadTests = data.loadTests.map(x => x.id === editing.id ? Object.assign(x.demo ? { demo: true } : {}, t) : x);
     else data.loadTests.push(t);
-    editTestId = null;
+    editTestId = null; pendingLoadTarget = null;
     save();
     renderLoad();
   };
+  pendingLoadTarget = null;
+  $('#lt-target').onclick = () => openTarget({ caliber: l.caliber, fields: ['all'], onApply: res => {
+    $('#lt-score').value = res.points; if (res.group != null) $('#lt-group').value = Math.round(res.group * 10) / 10; $('#lt-shots').value = res.count;
+    pendingLoadTarget = res.target;
+    const info = $('#lt-tginfo');
+    info.textContent = `Z terče: ${res.points} bodů z ${res.count} ran${res.group != null ? ', rozptyl ' + fmtNum(Math.round(res.group * 10) / 10) + ' mm' : ''}, posun ${offsetText(res.offX, res.offY)}.`;
+    info.classList.remove('hidden');
+  } });
   $('#load').querySelectorAll('[data-ltedit]').forEach(b => b.onclick = () => { editTestId = b.dataset.ltedit; renderLoad(); $('#ltform').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('#load').querySelectorAll('[data-ltdel]').forEach(b => b.onclick = () => {
     if (!confirm('Smazat tuto zkoušku?')) return;
