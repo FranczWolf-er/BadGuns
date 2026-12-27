@@ -2,7 +2,12 @@
 
 ## Naplánováno
 
-_Zatím nic, další kroky vybereme z nápadů._
+### Vyhodnocení terče z fotky
+1. **Ruční označení zásahů:** vyfotit terč, klepnutím označit díry; aplikace spočítá body podle kruhů terče, rozptyl (velikost skupiny v mm) a posun skupiny od středu.
+2. **Poloautomatické rozpoznání:** aplikace najde a narovná terč, sama navrhne zásahy a uživatel chybějící doplní a chybné smaže.
+- Počítat s ráží (zásah dotýkající se čáry platí za vyšší hodnotu) a s typem terče (kruhový terč; IPSC/IDPA s vlastní šablonou zón).
+- Výsledek (body, rozptyl) zapsat rovnou do Cvičení, Závodů nebo Navážek.
+- Zpracování v telefonu bez serveru. Fotky neukládat, jen souřadnice zásahů, aby záloha na OneDrive nenarůstala.
 
 ## Nápady k rozhodnutí
 - Propojit výsledky cvičení se Záznamy: při zápisu cvičení nabídnout připsání ran do tréninku ze stejného dne.
